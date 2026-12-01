@@ -1,0 +1,15 @@
+node_modules
+.git
+.output
+.vercel
+.wrangler
+.nitro
+.tanstack
+dist
+dist-ssr
+*.log
+.DS_Store
+.env
+.env.local
+.env.*.local
+.env.development

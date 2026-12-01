@@ -8,9 +8,9 @@ RUN npm ci
 
 COPY . .
 
-# Baked into the client bundle at build time if provided
+# Baked into the client bundle at build time if passed via --build-arg;
+# otherwise Vite reads .env.production.
 ARG VITE_API_BASE_URL
-ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 
 RUN npm run build
 
