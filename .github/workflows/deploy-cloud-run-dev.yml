@@ -1,14 +1,16 @@
-name: Deploy development frontend to Cloud Run
+name: CI/CD — Deploy Frontend to Cloud Run (release/dev)
 
 on:
   push:
     branches:
       - release/dev
-      - main
+  pull_request:
+    branches:
+      - release/dev
   workflow_dispatch:
 
 concurrency:
-  group: fe-cloud-run-dev
+  group: fe-cloud-run-dev-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -21,10 +23,9 @@ env:
   CLOUD_RUN_SERVICE: fe-ncop-dev
 
 jobs:
-  deploy:
-    name: Build and deploy
+  build:
+    name: Install & Build
     runs-on: ubuntu-latest
-    environment: development
 
     steps:
       - name: Check out source
@@ -42,6 +43,16 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  deploy:
+    name: Deploy to Cloud Run
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
 
       - name: Write production env for Cloud Build
         if: ${{ secrets.VITE_API_BASE_URL != '' }}
